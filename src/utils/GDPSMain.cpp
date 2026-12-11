@@ -50,31 +50,28 @@ void GDPSMain::save() const {
         return geode::Ok();
     }
 
-    auto newSaveDirPath = Mod::get()->getSaveDir() / "gdpses" / saveDir;
-    auto oldSaveDirPath = Mod::get()->getSaveDir() / "gdpses" / server->saveDir;
+    std::filesystem::path gdpsesDir((Mod::get()->getSaveDir() / "gdpses").string());
+    std::filesystem::path newSaveDirPath = gdpsesDir / std::string(saveDir);
+    std::filesystem::path oldSaveDirPath = gdpsesDir / server->saveDir;
+    const std::filesystem::path requestedDir{std::string(saveDir)};
+    if (requestedDir.has_root_path() || requestedDir.has_parent_path() ||
+        requestedDir == "." || requestedDir == "..") {
+        return geode::Err("Save directory must be a single folder name.");
+    }
 
     std::error_code err;
     bool newDirExists = std::filesystem::exists(newSaveDirPath, err);
     if (newDirExists) {
-        return geode::Err("Save directory {} already exists!", newSaveDirPath);
+        return geode::Err("Save directory {} already exists!", newSaveDirPath.string());
     }
     if (err) {
-        return geode::Err("Error checking exitence of save directory {}: {}", newSaveDirPath, err.message());
+        return geode::Err("Error checking existence of save directory {}: {}", newSaveDirPath.string(), err.message());
     }
 
-    auto gdpsesDir = Mod::get()->getSaveDir() / "gdpses";
-    auto canonicalNewSaveDirPath = std::filesystem::canonical(newSaveDirPath, err);
+    std::filesystem::rename(oldSaveDirPath, newSaveDirPath, err);
     if (err) {
-        return geode::Err("Error getting canonical path for save directory {}: {}", newSaveDirPath, err.message());
+        return geode::Err("Failed to move save directory {}: {}", oldSaveDirPath.string(), err.message());
     }
-
-    if (!geode::utils::string::pathToString(canonicalNewSaveDirPath).starts_with(geode::utils::string::pathToString(gdpsesDir))
-        || std::filesystem::equivalent(newSaveDirPath, gdpsesDir)
-    ) {
-        return geode::Err("Save directory already exists and cannot be overwritten.");
-    }
-
-    std::filesystem::rename(geode::dirs::getSaveDir() / "gdpses" / server->saveDir, saveDir);
     server->saveDir = saveDir;
 
     return geode::Ok();
@@ -157,7 +154,7 @@ geode::Result<> GDPSMain::modifyRegisteredServer(const GDPSTypes::Server& server
     }
 
     if (newSaveDir != m_servers[server.id]->saveDir) {
-        auto path = geode::dirs::getSaveDir() / "gdpses" / newSaveDir;
+        std::filesystem::path path((geode::dirs::getSaveDir() / "gdpses" / newSaveDir).string());
         std::error_code errCode;
         bool exists = std::filesystem::exists(path, errCode);
 
@@ -170,7 +167,7 @@ geode::Result<> GDPSMain::modifyRegisteredServer(const GDPSTypes::Server& server
 
 	    log::info("{}", geode::dirs::getSaveDir() / "gdpses" / m_servers[server.id]->saveDir);
 
-        std::filesystem::rename(geode::dirs::getSaveDir() / "gdpses" / m_servers[server.id]->saveDir, path, errCode);
+        std::filesystem::rename(std::filesystem::path((geode::dirs::getSaveDir() / "gdpses" / m_servers[server.id]->saveDir).string()), path, errCode);
 	    if (errCode) {
 	        return geode::Err("Error moving save directory: {}", errCode.message());
         }
@@ -201,8 +198,8 @@ geode::Result<> GDPSMain::deleteServer(std::shared_ptr<GDPSTypes::Server> server
     bool shouldRestore = m_shouldSaveGameData;
     m_shouldSaveGameData = false;
 
-    std::filesystem::path serverPath = geode::dirs::getSaveDir() / "gdpses" / server->saveDir;
-    std::filesystem::path gdpsesDir = geode::dirs::getSaveDir() / "gdpses";
+    std::filesystem::path serverPath((geode::dirs::getSaveDir() / "gdpses" / server->saveDir).string());
+    std::filesystem::path gdpsesDir((geode::dirs::getSaveDir() / "gdpses").string());
     std::error_code err;
 
     if (!std::filesystem::exists(serverPath, err) && err) {
@@ -218,7 +215,7 @@ geode::Result<> GDPSMain::deleteServer(std::shared_ptr<GDPSTypes::Server> server
     }
 
     if (
-        !geode::utils::string::pathToString(canonicalServerPath).starts_with(geode::utils::string::pathToString(gdpsesDir))
+        !canonicalServerPath.string().starts_with(gdpsesDir.string())
         || serverPath == gdpsesDir
     ) {
         return geode::Err(
