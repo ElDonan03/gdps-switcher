@@ -4,7 +4,7 @@
 #include <ServerAPIEvents.hpp>
 
 Result<> MigrationManager::setup() {
-    auto savePath = dirs::getSaveDir() / "gdpses";
+    std::filesystem::path savePath((dirs::getSaveDir() / "gdpses").string());
 
     std::error_code err;
     if (!std::filesystem::exists(savePath, err)) {
