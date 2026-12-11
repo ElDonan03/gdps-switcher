@@ -1,7 +1,7 @@
 #include "MigrationManager.hpp"
 #include "GDPSMain.hpp"
 
-#include <km7dev.server_api/include/ServerAPIEvents.hpp>
+#include <ServerAPIEvents.hpp>
 
 Result<> MigrationManager::setup() {
     auto savePath = dirs::getSaveDir() / "gdpses";
@@ -42,7 +42,7 @@ std::string MigrationManager::urlToFilenameSafe(std::string_view url) {
 }
 
 void MigrationManager::migrateData() {
-    auto savePath = dirs::getSaveDir();
+    std::filesystem::path savePath(dirs::getSaveDir().string());
 
     auto main = GDPSMain::get();
     auto oldSel = Mod::get()->getSavedValue<std::string>("server", "https://www.boomlings.com/database/");
@@ -66,7 +66,7 @@ void MigrationManager::migrateData() {
     for (const auto& entry : std::filesystem::directory_iterator(savePath)) {
         if (!entry.is_regular_file()) continue;
 
-        auto fname = geode::utils::string::pathToString(entry.path().filename());
+        auto fname = entry.path().filename().string();
         if ((!fname.starts_with("CCGameManager-") && !fname.starts_with("CCLocalLevels-")) || !fname.ends_with(".dat")) {
             continue;
         }
