@@ -14,7 +14,7 @@ void GSGManager::setup() {
     const auto main = GDPSMain::get();
     if (!main->isActive()) return GManager::setup();
     if (m_fields->m_originalFileName != "") return GManager::setup();
-    
+
     m_fields->m_originalFileName = m_fileName;
     GSGManager::Fields::m_managers.push_back(this);
 
@@ -22,7 +22,7 @@ void GSGManager::setup() {
     const auto dir = geode::dirs::getSaveDir() / "gdpses" / server->saveDir;
 
     if (!dir.exists()) {
-        auto result = asp::fs::createDirAll(dir);
+        auto result = geode::utils::file::createDirectoryAll(dir);
         if (!result) {
             main->registerIssue(fmt::format("Failed to create save directory: {}", result.unwrapErr()));
             return log::error("Failed to create directory '{}', data will not save: {}", dir.string(), result.unwrapErr());
@@ -32,8 +32,9 @@ void GSGManager::setup() {
     GManager::setup();
 }
 
-void GSGManager::save() {
-    if (GDPSMain::get()->shouldSaveGameData()) GManager::save();
+bool GSGManager::save(bool async) {
+    if (GDPSMain::get()->shouldSaveGameData()) return GManager::save(async);
+    return false;
 }
 
 void GSGManager::updateFileNames() {
@@ -46,7 +47,7 @@ void GSGManager::updateFileNames() {
         auto server = res.unwrap(); // We probably should just crash if the result is Err.
         const auto dir = geode::dirs::getSaveDir() / "gdpses" / server->saveDir;
         if (!dir.exists()) {
-            auto result = asp::fs::createDirAll(dir);
+            auto result = geode::utils::file::createDirectoryAll(dir);
             if (!result) {
                 main->registerIssue(fmt::format("Failed to create save directory: {}", result.unwrapErr()));
                 log::error("Failed to create directory '{}', data will not save: {}", dir.string(), result.unwrapErr());
