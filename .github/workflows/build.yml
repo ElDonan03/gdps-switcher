@@ -36,6 +36,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Checkout Server API headers
+        uses: actions/checkout@v4
+        with:
+          repository: ElDonan03/server-api
+          ref: main
+          path: server-api
+
       - name: Set Release Build
         run: echo "RELEASE_BUILD=${{ github.event.inputs.build_type == 'release' }}" >> $GITHUB_ENV
 
