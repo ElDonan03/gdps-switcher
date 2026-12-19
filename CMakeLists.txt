@@ -31,4 +31,4 @@ add_subdirectory($ENV{GEODE_SDK} ${CMAKE_CURRENT_BINARY_DIR}/geode)
 
 # Server API is compiled separately and installed as a runtime dependency.
 # Its headers are checked out locally by the CI workflow.
-setup_geode_mod(${PROJECT_NAME} EXTERNALS "km7dev.server_api:>=4.0.3")
+setup_geode_mod(${PROJECT_NAME})
