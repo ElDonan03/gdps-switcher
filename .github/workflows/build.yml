@@ -100,13 +100,14 @@ jobs:
 
             ### Changes
             - Updated compatibility with Geometry Dash 2.2091 and Geode 6.1.0.
-            - Improved integration with Server API 4.0.3 for supported server request routing.
+            - Updated the Server API dependency to 4.0.4.
+            - Fixed integration so the selected GDPS is announced to other mods on initial registration, even when the numeric registry ID is unchanged.
             - Retained server list management, import/export, and server information support.
 
             ### Requirements
             - Geometry Dash 2.2091 (Windows or Android 64-bit).
             - Geode 6.1.0.
-            - Server API 4.0.3.
+            - Server API 4.0.4.
 
             ### Compatibility notes
-            Server request redirection applies to supported Geode web requests. Mods using custom networking implementations, external services, or unsupported GDPS features may not be compatible.
+            Other mods can query `ServerAPIEvents::isGDPS()` or listen for `ServerUpdatingEvent`. Mods using custom networking implementations may still require explicit integration.
