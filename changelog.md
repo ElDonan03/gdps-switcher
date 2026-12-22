@@ -1,3 +1,9 @@
+# 2.0.4
+### Improved shared GDPS detection
+- Fixed the Server API integration so the initial GDPS selection is announced to other mods even when the registry ID does not change.
+- Updated the required Server API version to 4.0.4, which exposes a shared GDPS detection function for compatible mods.
+- Improved synchronization with the active server registry and server-change notifications.
+
 # 2.0.0
 ### Migrate to Geode v5 and removal of legacy GDPSUtils API
 - <cg>Migrated to Geode v5.</c>
